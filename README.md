@@ -1,209 +1,90 @@
-# MCP-Gen UI Gateway
+# MCP GenUI Gateway — 공공서비스 GenUI 프리토타입
 
-Open-source MCP gateway for public-service discovery and GenUI rendering.
+> 🇬🇧 **English**: [README.en.md](README.en.md) — full reference, troubleshooting, and roadmap.
 
-The MVP focuses on Korean public-service and Government24-style gateway UX. It exposes deterministic MCP tools, validates domain JSON with Zod, records snapshots and change logs in SQLite, and renders fixture-backed public API/MCP results in a Vite React demo UI.
+**같은 말을 해도, "내가 누구냐"에 따라 정부24가 다르게 펼쳐집니다.**
 
-## Repository at a glance
+신혼부부·프리랜서·박사후연구원이 *똑같이* "대전 유성구로 이사 왔어요"라고 말해도,
+Claude가 각자에게 필요한 정부 서비스 화면을 **서로 다르게** 만들어 보여줍니다.
+설명보다 한 번 보는 게 빠릅니다 → [**직접 보기 (5분)**](#직접-보기-5분--백문이-불여일견)
 
-This repository has two long-lived branches and everything else should be temporary PR work:
+---
 
-| Branch | Meaning | Use it for |
-|--------|---------|------------|
-| `main` | Public project home and future real-gateway track | README/community files, schema/core/MCP gateway work |
-| `pretotype/genui-demo` | Completed Stage 0 regression baseline plus 0.5/0.6 pretotype-family evolution | fixed Artifacts, korean-law GenUI renderer, federation experiments |
+## 한눈에 보기
 
-Merged feature branches are not part of the product surface. After a PR is squash-merged, retire its remote branch unless it is one of the two long-lived branches above. The product story is the **Version Ladder** below, not the historical branch list.
+같은 발화 + 태그 하나(`[신혼부부]`, `[프리랜서]`, `[박사후연구원]`)를 넣으면,
+Claude 안에 정부24 스타일 화면이 페르소나별로 다르게 뜹니다.
 
-## Role C: Frontend / GenUI Renderer / Demo DevOps
+| `[신혼부부]` | `[프리랜서]` | `[박사후연구원]` |
+|:---:|:---:|:---:|
+| ![신혼부부 — 전입신고·특별공급·전세 법적체크가 담긴 체크리스트형 화면](docs/images/newlywed.png) | ![프리랜서 — 종합소득세 신고 일정이 담긴 타임라인형 화면](docs/images/freelancer.png) | ![박사후연구원 — 연구기관·국가R&D 지역 데이터가 담긴 테이블형 화면](docs/images/postdoc.png) |
+| **체크리스트** 중심<br/>전입신고·신혼부부 특별공급·전세 법적 체크 | **세금 일정** 중심<br/>전입신고·종합소득세·사업장 주소 변경 | **지역 데이터** 중심<br/>전입신고·연말정산·연구기관/국가R&D |
 
-Role C owns the public-service UI layer that turns public OpenAPI and MCP Tool responses into user-facing Government24-like screens. The current React demo provides a reusable GenUI renderer foundation for arbitrary government API results, including summary sections, metric cards, service actions, data tables, source status, fallback visibility, and tool traces.
+> 같은 셸·같은 문법인데 **카드 종류·순서·블록 모양**(체크리스트 vs 일정 vs 데이터 테이블)이 상황에 따라 달라집니다. 이게 GenUI가 주는 느낌입니다.
 
-In team architecture, this role sits after the MCP backend and AI orchestration layers:
+<!--
+📸 스크린샷 채우는 법 (아직 비어 있습니다):
+1. 아래 "직접 보기" 절차대로 설치하고 세 가지 태그 프롬프트를 각각 실행하세요.
+2. Claude가 띄운 HTML Artifact를 전체 화면으로 캡처합니다 (페르소나당 1장).
+3. docs/images/{newlywed,freelancer,postdoc}.png 로 저장하면 위 표에 자동으로 나타납니다.
+-->
 
-- Team A exposes public data sources as MCP tools and schemas.
-- Team B interprets user intent, calls tools, and produces GenUI response plans.
-- Team C renders those responses as trustworthy government-service UI and maintains the demo/deployment surface.
+---
 
-## Scope
+## 이게 뭔가요?
 
-- Local stdio MCP server
-- Transport-neutral core tool service
-- Zod domain schemas with JSON Schema export
-- Fixture-backed public-service scenarios
-- Rule-based consistency checks
-- SQLite snapshot/change-log store
-- Vite React demo for `public API/MCP response -> GenUI blocks -> Government24-like UI`
-- Reusable Government24-style component layer for future generated UI
-- Pretotype Streamable HTTP MCP endpoint for remote custom connector demos
-- Experimental Playwright browser-assist boundary, documented but isolated from core
+**GenUI(Generative UI)**: 미리 정해 둔 고정 화면이 아니라, **상황에 맞춰 그때그때 조립되는 화면**입니다.
+검색창 하나가 아니라, "당신에게 필요한 것"이 알아서 화면으로 배치되는 방식이라고 생각하면 됩니다.
 
-Out of scope: Government24 login automation, identity verification, automatic form submission, resident registration numbers, passwords, certificates, auth tokens, definitive eligibility decisions, scheduled crawling, and production-hosted multi-tenant gateway operations.
-
-## Version Ladder
-
-The product grows one capability per version. Versions 0.5 and 0.6 share the same GenUI renderer — only the data source changes. Full roadmap and task board live in [docs/STATUS.md](docs/STATUS.md); the domain glossary is [CONTEXT.md](CONTEXT.md).
-
-| Version | New capability | Orchestration | Connectors | Track |
-|---------|----------------|---------------|------------|-------|
-| **0** | Fixed public-service Artifacts (3 context tags) | — | pretotype | pretotype (frozen) |
-| **0.5** | korean-law `action_plan` 5-step killer UX as a GenUI Artifact | Claude as glue (host; contract B: `kind` + markdown) | korean-law + pretotype-genui (2) | pretotype expansion |
-| **0.6** | Federation — the gateway becomes an MCP client to korean-law-mcp | inside the gateway | gateway (1) | gateway track |
-| **G-1–4** | Ranking Pipeline scoring, multi-source, deploy | gateway | 1 | gateway track (ADR-0003) |
-
-"Frozen" means the Stage 0 artifacts themselves are immutable (regression baseline); the pretotype *family* still grows additively (0.5, 0.6). **Federation** is what earns the "Gateway" name: one connector reuses downstream MCP servers (korean-law-mcp first) instead of re-implementing their APIs. It overcomes the host limitation that sibling connectors cannot call one another.
-
-### 0.5 vs 0.6 architecture
-
-Both versions render through the **same GenUI renderer**. The only differences are *who fetches the data* and *how many connectors the user wires*.
-
-**0.5 — host-orchestrated (Claude is the glue), two connectors:**
+이 저장소는 그 경험을 **공공서비스(정부24)** 맥락에서 미리 보여 주는 **프리토타입(pretotype)** 입니다.
 
 ```text
-Claude Desktop
-  ├─(connector)─▶ korean-law-mcp      → legal answer (text/markdown)
-  └─(connector)─▶ pretotype-genui     → GenUI HTML → Artifact
-                     ▲
-   Claude calls korean-law-mcp, then passes its output (kind + markdown)
-   into the genui renderer. The gateway never fetches downstream itself.
+당신의 발화 + [상황 태그]
+   → MCP 서버가 태그에 맞는 화면을 고름
+   → Claude가 그 화면을 그대로 Artifact로 띄움
 ```
 
-**0.6 — federation (the gateway is itself an MCP client), one connector:**
+- **두뇌는 (아직) 가짜**: 진짜 추천 엔진 대신, 태그 → 미리 만든 화면을 그대로 꺼내 줍니다.
+- **전달 채널은 진짜**: MCP 서버 → Claude Artifact 경로는 실제로 동작합니다.
+- 즉, *"완성되면 이런 느낌"* 을 코드를 다 만들기 전에 먼저 체감해 보는 단계입니다.
 
-```text
-Claude Desktop ──(1 connector)──▶ mcp-gen-ui-gateway
-                                    │  (gateway is itself an MCP client)
-                                    ├─▶ korean-law-mcp (npx stdio, 법제처 OC key)
-                                    ├─▶ gov24 / data.go.kr (future)
-                                    ▼
-                          route → downstream call → Ranking Pipeline scoring (G-2)
-                                    → GenUI HTML → Artifact
-```
+> **프리토타입이란?** 다 만들기 전에 "이 경험이 쓸 만한가"를 최소 비용으로 **미리 확인**하는 단계입니다. 버리는 목업이 아니라, 앞으로 0.5·0.6으로 확장되는 출발점(회귀 기준선)입니다. 이 데모의 3개 시나리오는 하드코딩되어 있습니다.
 
-In 0.6 the gateway fans out to downstream MCP servers internally, so the user wires a single connector. The `Ranking Pipeline scoring` step is the **G-2** addition layered on top of federation; 0.6 itself adds only the MCP-client federation layer, and reuses the 0.5 renderer unchanged.
+---
 
-## Contribution Workflow
+## 직접 보기 (5분) — 백문이 불여일견
 
-Branch naming, atomic commits, Conventional Commits, and PR review rules are documented in [docs/git-workflow.md](docs/git-workflow.md).
+로컬에서 클론 → 빌드 → Claude Desktop에 연결하는 흐름입니다.
+Vercel·서버·공개 URL 필요 없이, **Claude Desktop이 내 컴퓨터의 MCP 서버를 직접 실행**합니다.
+(예시는 macOS 기준입니다.)
 
-## Claude Desktop Pretotype Quick Start
+### 0. 준비물
 
-Use this path when you want to run the fixed Artifact pretotype baseline from a cloned repository, before publishing the npm package.
+- **Claude Desktop** 설치 및 로그인
+- **Node.js 24 LTS** 권장 (`node -v` → `v24.x`). 안 되면 22 LTS로. *Node 26 등 최신 버전은 피하세요* — 네이티브 의존성 빌드가 깨질 수 있습니다.
+- **pnpm 9.x 이상** (없으면: `corepack enable && corepack prepare pnpm@9.15.4 --activate`)
 
-This is a local `stdio` MCP install. It does not require Vercel, Railway, a public HTTPS URL, or Claude's custom connector URL form. Claude Desktop starts the MCP server from your local checkout.
-
-### 1. Prerequisites
-
-- Claude Desktop installed and signed in.
-- Node.js 24 LTS recommended, or Node.js 22 LTS as the conservative fallback.
-- pnpm 9.x or newer.
-- macOS path examples below assume Claude Desktop's default config path.
-
-Check local versions:
-
-```bash
-node -v
-pnpm -v
-```
-
-Expected Node examples are `v24.x` or `v22.x`. Avoid Current majors such as Node 26 for this repository for now.
-
-Node 26 is not a bad Node.js release. It is simply too new for this workspace's native dependency stack to be the default install target. The repository includes native addons such as `better-sqlite3`; when a matching prebuilt binary is not available for a new Node/V8 major, installation falls back to local C++ compilation. That can fail with V8 API mismatch errors even when the application code and pnpm setup are fine.
-
-Use this practical rule:
-
-- First choice: Node 24 LTS.
-- Conservative fallback: Node 22 LTS.
-- Avoid for this branch: Node 26 Current, unless you are intentionally testing native dependency compatibility and are ready to upgrade dependencies, refresh the lockfile, and rerun the full build/test suite.
-
-With `nvm`:
-
-```bash
-nvm install 24
-nvm use 24
-rm -rf node_modules
-pnpm install
-```
-
-If your local environment needs the older LTS line:
-
-```bash
-nvm install 22
-nvm use 22
-rm -rf node_modules
-pnpm install
-```
-
-Background references:
-
-- [Node.js releases](https://nodejs.org/en/about/previous-releases) distinguish Current from LTS lines.
-- [`better-sqlite3` on npm](https://www.npmjs.com/package/better-sqlite3) notes that prebuilt binaries are available for LTS versions.
-
-If `pnpm` is missing:
-
-```bash
-corepack enable
-corepack prepare pnpm@9.15.4 --activate
-```
-
-### 2. Clone This Branch
+### 1. 클론 & 빌드
 
 ```bash
 git clone -b pretotype/genui-demo https://github.com/koi2026/mcp-gen-ui-gateway.git
 cd mcp-gen-ui-gateway
-```
-
-### 3. Install And Build Only The Pretotype MCP Server
-
-```bash
 pnpm install
 pnpm --filter pretotype-mcp-gen-ui-gateway build
+pwd   # 이 경로를 아래 설정에서 /ABS/PATH 자리에 그대로 씁니다
 ```
 
-Optional but recommended:
+### 2. Claude Desktop 설정
 
-```bash
-pnpm --filter pretotype-mcp-gen-ui-gateway test
-```
-
-The build output must include:
-
-```text
-packages/pretotype-server/dist/pretotype-index.js
-packages/pretotype-server/assets/embedded/newlywed.html
-packages/pretotype-server/assets/embedded/freelancer.html
-packages/pretotype-server/assets/embedded/postdoc.html
-packages/pretotype-server/assets/scenarios/scenario_newlywed.json
-packages/pretotype-server/assets/scenarios/scenario_freelancer.json
-packages/pretotype-server/assets/scenarios/scenario_postdoc.json
-```
-
-### 4. Get Your Absolute Repository Path
-
-Run this from the repository root:
-
-```bash
-pwd
-```
-
-Example output:
-
-```text
-/Users/you/projects/mcp-gen-ui-gateway
-```
-
-Use your own output wherever this README says `/ABS/PATH/mcp-gen-ui-gateway`.
-
-### 5. Edit Claude Desktop MCP Config
-
-Open the Claude Desktop config file:
+설정 파일을 엽니다:
 
 ```bash
 mkdir -p "$HOME/Library/Application Support/Claude"
 open -e "$HOME/Library/Application Support/Claude/claude_desktop_config.json"
 ```
 
-If the file is empty or does not exist yet, use this full JSON:
+아래 내용을 넣습니다. `/ABS/PATH`는 **1번의 `pwd` 출력값**으로 바꾸세요.
+(이미 다른 MCP 서버가 있다면 `mcpServers` 안에 `pretotype-mcp-gen-ui-gateway` 항목만 추가하면 됩니다.)
 
 ```json
 {
@@ -211,251 +92,70 @@ If the file is empty or does not exist yet, use this full JSON:
     "pretotype-mcp-gen-ui-gateway": {
       "command": "node",
       "args": [
-        "/ABS/PATH/mcp-gen-ui-gateway/packages/pretotype-server/dist/pretotype-index.js"
+        "/ABS/PATH/packages/pretotype-server/dist/pretotype-index.js"
       ]
     }
   }
 }
 ```
 
-If your config already has other MCP servers, add only this entry inside the existing `mcpServers` object:
+### 3. Claude 재시작 + 호스트 지시문 붙여넣기
 
-```json
-"pretotype-mcp-gen-ui-gateway": {
-  "command": "node",
-  "args": [
-    "/ABS/PATH/mcp-gen-ui-gateway/packages/pretotype-server/dist/pretotype-index.js"
-  ]
-}
-```
-
-Do not leave `/ABS/PATH/mcp-gen-ui-gateway` in the file. Replace it with the exact `pwd` output from step 4.
-
-No `MCP_GEN_UI_PRETOTYPE_DIST` env var is required for the current pretotype package. The package is self-contained and reads its own `assets/` directory.
-
-### 6. Restart Claude Desktop
-
-Fully quit Claude Desktop and open it again.
-
-On macOS, use `Cmd+Q`, then reopen Claude Desktop. A normal window close is not always enough because MCP servers are loaded at app startup.
-
-### 7. Add The Host Instruction In Claude
-
-Paste this instruction into the Claude chat or project where the MCP server is enabled:
+`Cmd+Q`로 **완전히 종료** 후 다시 엽니다 (MCP 서버는 시작 시 로드됩니다).
+그다음 채팅에 아래 지시문을 한 번 붙여넣습니다:
 
 ```text
-You render a public portal GenUI pretotype.
+당신은 공공포털 GenUI 프리토타입을 렌더링합니다.
 
-If the user includes exactly one of [신혼부부], [프리랜서], or [박사후연구원], call render_pretotype_scenario with:
-{ "utterance": "<full user utterance>" }
+사용자 입력에 [신혼부부], [프리랜서], [박사후연구원] 중 정확히 하나가 있으면
+render_pretotype_scenario를 { "utterance": "<사용자 발화 전체>" } 인자로 호출하세요.
 
-If render_pretotype_scenario returns HTML, render that returned self-contained HTML verbatim as a Claude HTML Artifact. Do not summarize it, rewrite it, redesign it, extract only parts of it, recreate it with another layout, or create separate assets.
+도구가 HTML을 반환하면, 그 self-contained HTML을 그대로 Claude HTML Artifact로 띄우세요.
+요약·재작성·재디자인·일부만 추출·다른 레이아웃 재생성·별도 에셋 생성은 하지 마세요.
 
-The artifact links are external official handoff links. Do not claim that login, identity verification, application submission, legal interpretation, or tax filing happened inside the artifact.
-
-If the tag is missing, unsupported, or ambiguous, ask for exactly one of [신혼부부], [프리랜서], or [박사후연구원]. Do not invent a scenario.
+태그가 없거나, 지원되지 않거나, 여러 개면
+[신혼부부]·[프리랜서]·[박사후연구원] 중 하나를 정확히 요청하세요. 시나리오를 지어내지 마세요.
 ```
 
-### 8. Run The Baseline Prompt
+### 4. 발화 입력 → Artifact 확인
 
-Use one of these exact prompts:
+아래 세 가지를 하나씩 넣어 보세요. **같은 문장인데 태그만 다릅니다.**
 
 ```text
 [신혼부부] 대전 유성구로 이사 왔어요. 이사 관련 행정·세무·우리 동네 데이터를 한 곳에서 확인하고 싶어요.
 ```
-
 ```text
 [프리랜서] 대전 유성구로 이사 왔어요. 이사 관련 행정·세무·우리 동네 데이터를 한 곳에서 확인하고 싶어요.
 ```
-
 ```text
 [박사후연구원] 대전 유성구로 이사 왔어요. 이사 관련 행정·세무·우리 동네 데이터를 한 곳에서 확인하고 싶어요.
 ```
 
-Expected result:
+✅ **성공**: Claude가 채팅 요약이 아니라, 페르소나별로 다른 **정부24 스타일 HTML Artifact**를 띄웁니다.
+🛠 잘 안 되면 → [README.en.md의 Troubleshooting](README.en.md#9-troubleshooting) (설정 파일 오타, `node` 경로, Node 버전 등).
 
-```text
-Claude prompt
-  -> render_pretotype_scenario
-  -> exact context tag route
-  -> scenario_*.json
-  -> embedded/*.html
-  -> Claude HTML Artifact
-```
+---
 
-The successful baseline run is not a text summary. Claude should open a full HTML Artifact that looks like a Government24-style page for the selected persona.
+## 안전 경계
 
-### 9. Troubleshooting
+이 프리토타입은 **보여 주기**까지만 합니다. 다음은 **하지 않습니다**:
 
-If Claude does not show the MCP tool:
+- ❌ 로그인 · 본인인증 · 신청서 제출 · 세금 신고 자동화 없음
+- ❌ 실시간 공공 API 호출 없음 (3개 시나리오는 하드코딩)
+- ❌ 자격 확정·법률·세무 결론을 Artifact 안에서 내리지 않음 (추천은 "후보"일 뿐)
+- ✅ 공식 포털 링크(gov.kr·hometax.go.kr·data.go.kr·law.go.kr 등)는 **외부로 넘겨주는 핸드오프 링크**만
 
-- Confirm the JSON file is valid. A missing comma can prevent all MCP servers from loading.
-- Confirm the path in `args` exists:
+---
 
-  ```bash
-  ls "/ABS/PATH/mcp-gen-ui-gateway/packages/pretotype-server/dist/pretotype-index.js"
-  ```
+## 더 알아보기
 
-- Confirm you ran:
+| 무엇을 | 어디서 |
+|---|---|
+| 전체 영문 가이드 · 트러블슈팅 · 원격 커넥터 · MCP 도구 목록 | [README.en.md](README.en.md) |
+| 제품 로드맵 · 버전 사다리 · 작업 보드 | [docs/STATUS.md](docs/STATUS.md) |
+| 도메인 용어집 | [CONTEXT.md](CONTEXT.md) |
+| 프리토타입 아키텍처 / 라우팅 | [docs/pretotype-architecture.md](docs/pretotype-architecture.md) |
+| 설계 지시서 (한국어) | [PRETOTYPE.md](PRETOTYPE.md) |
+| 기여 방법 | [CONTRIBUTING.md](CONTRIBUTING.md) · [docs/git-workflow.md](docs/git-workflow.md) |
 
-  ```bash
-  pnpm --filter pretotype-mcp-gen-ui-gateway build
-  ```
-
-- Fully quit and reopen Claude Desktop.
-
-If `pnpm install` fails while compiling `better-sqlite3`, check `node -v`. Symptoms such as `prebuild-install warn install No prebuilt binaries found` followed by C++/V8 errors usually mean the current Node major is ahead of the native addon support window. Use Node 24 LTS or Node 22 LTS, reinstall dependencies, then rebuild:
-
-```bash
-node -v
-rm -rf node_modules
-pnpm install
-pnpm --filter pretotype-mcp-gen-ui-gateway build
-```
-
-If Claude says `node` cannot be found, use the absolute Node path:
-
-```bash
-which node
-```
-
-Then change the config:
-
-```json
-{
-  "mcpServers": {
-    "pretotype-mcp-gen-ui-gateway": {
-      "command": "/ABS/PATH/TO/node",
-      "args": [
-        "/ABS/PATH/mcp-gen-ui-gateway/packages/pretotype-server/dist/pretotype-index.js"
-      ]
-    }
-  }
-}
-```
-
-If Claude calls the tool but returns a disclosure instead of HTML, the prompt probably has no supported tag or has multiple tags. Use exactly one of:
-
-```text
-[신혼부부]
-[프리랜서]
-[박사후연구원]
-```
-
-## Pretotype Scope
-
-This branch includes the Stage 3 slice of the future GenUI Gateway MCP.
-
-The fixed pretotype already exists and remains the Stage 0 baseline. This Stage 3 branch builds on Stage 1 handoff metadata and Stage 2 context ranking, then adds a `genui.gateway.v1` response and dynamic HTML template renderer.
-
-The full product direction is broader than the fixed Stage 0 baseline. In the complete product, the Gateway MCP will connect multiple public-service sources, classify the user's context, apply different weights to sources and components, run ranking or matrix-style selection over the available evidence, and render only the highest-value components through GenUI. In other words, the intended full range is:
-
-```text
-user context
-  -> connected source data
-  -> context-specific weighting
-  -> component/risk/action matrix
-  -> selected GenUI blocks
-  -> public-service surface
-```
-
-The Stage 0 fixed Artifact path intentionally keeps that ranking brain frozen. Its purpose is to make the final interaction easy to understand inside Claude Desktop: one fixed staged prompt plus one explicit context tag routes to one of three prebuilt, self-contained HTML artifacts. This proves the MCP-to-Claude-Artifact delivery path and shows what a generated public-service GenUI surface can feel like before live source orchestration exists.
-
-Stage 3 adds the first dynamic GenUI rendering path while keeping `render_pretotype_scenario` unchanged as the Stage 0 regression baseline.
-
-Current staged prompt:
-
-```text
-대전 유성구로 이사 왔어요. 이사 관련 행정·세무·우리 동네 데이터를 한 곳에서 확인하고 싶어요.
-```
-
-Add exactly one context tag in front of that prompt:
-
-```text
-[신혼부부] 대전 유성구로 이사 왔어요. 이사 관련 행정·세무·우리 동네 데이터를 한 곳에서 확인하고 싶어요.
-[프리랜서] 대전 유성구로 이사 왔어요. 이사 관련 행정·세무·우리 동네 데이터를 한 곳에서 확인하고 싶어요.
-[박사후연구원] 대전 유성구로 이사 왔어요. 이사 관련 행정·세무·우리 동네 데이터를 한 곳에서 확인하고 싶어요.
-```
-
-Pretotype routing is intentionally simple:
-
-```text
-Claude prompt
-  -> exact context tag parser
-  -> MCP tool: render_pretotype_scenario
-  -> scenario_newlywed.json | scenario_freelancer.json | scenario_postdoc.json
-  -> embedded/newlywed.html | embedded/freelancer.html | embedded/postdoc.html
-  -> Claude HTML Artifact
-```
-
-The scenario JSON files are visible manifests for reviewers. They describe the staged prompt, context tag, selected HTML artifact, inline assets, official handoff links, visible modules, and boundaries. The JSON is not pretending to be a live ranker output yet; it documents the fixed route used by this pretotype.
-
-The HTML files are the actual artifact payloads. Each file is self-contained: CSS, runtime JavaScript, photos, and the Government24 logo are embedded inline, so Claude does not need to create or fetch sibling assets.
-
-Stage 0 fixed artifact-route boundaries:
-
-- Exact tag routing only: `[신혼부부]`, `[프리랜서]`, or `[박사후연구원]`.
-- No live public API fetch, no context weighting, and no dynamic component composition on the fixed artifact route.
-- No login, identity verification, certificate flow, application submission, or tax filing.
-- No eligibility, legal, or tax conclusion is finalized inside the artifact.
-- Official URLs are outbound handoff links only.
-- Missing, unsupported, or multiple tags return a disclosure instead of fabricated content.
-
-Stage 1 boundaries:
-
-- Handoff validation is URL-shape and domain validation, not proof that the remote service is currently reachable.
-- The Stage 1 code does not fetch live APIs or rewrite the checked-in HTML files.
-
-Stage 2 boundaries:
-
-- Context inference is rule-based and traceable; it is not an LLM classifier.
-- Ranking scores explain component selection but do not make eligibility, legal, tax, or safety conclusions.
-- No source is promoted without source refs from Stage 1 handoff metadata.
-
-Stage 3 boundaries:
-
-- `compose_dynamic_genui_response` returns a versioned JSON envelope, not a definitive public-service decision.
-- `render_dynamic_genui_template` renders only HTTPS outbound links and escapes dynamic text.
-- The dynamic renderer is additive; the Stage 0 fixed HTML artifacts remain regression fixtures.
-
-## Optional Remote Custom Connector
-
-Claude's custom connector form expects a remote MCP server URL. That is a different deployment path from the local clone/build flow above.
-
-Run the HTTP entrypoint locally:
-
-```bash
-pnpm --filter pretotype-mcp-gen-ui-gateway build
-MCP_HTTP_HOST=127.0.0.1 MCP_HTTP_PORT=8787 pnpm pretotype:http
-curl http://127.0.0.1:8787/health
-```
-
-Expose `http://127.0.0.1:8787` through a tunnel or deployment that gives you an HTTPS origin. In the custom connector modal, enter:
-
-```text
-Name: pretotype-mcp-gen-ui-gateway
-Remote MCP server URL: https://YOUR-DOMAIN.example/mcp
-```
-
-For the fixed Artifact pretotype baseline, the local Claude Desktop config is the recommended path. Use the remote connector only when you intentionally want an externally reachable MCP server.
-
-## Repository Development
-
-Export JSON Schemas:
-
-```bash
-pnpm schemas
-```
-
-## MCP Tools
-
-- `searchBenefits`: find benefit candidates from non-identifying profile conditions.
-- `getBenefitDetail`: return structured details for a benefit.
-- `buildChecklist`: produce application preparation items.
-- `getApplicationGuide`: return step-by-step application guidance.
-- `getChangeLog`: return recorded snapshot and diff events.
-- `render_pretotype_scenario`: pretotype-only tool on `pretotype-mcp-gen-ui-gateway`; returns a self-contained HTML artifact for one exact tag.
-- `compose_dynamic_genui_response`: experimental Stage 3 tool; returns `genui.gateway.v1` JSON with sourced handoffs, context vector, ranking trace, blocks, evidence, and diagnostics.
-- `render_dynamic_genui_template`: experimental Stage 3 tool; renders the dynamic `GenUIResponse` through an HTML template without changing the Stage 0 fixed artifact route.
-
-The server does not include an LLM. The MCP host is expected to orchestrate natural language, follow-up questions, and tool calls.
+라이선스: [Apache-2.0](LICENSE)
