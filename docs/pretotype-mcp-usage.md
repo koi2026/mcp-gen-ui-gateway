@@ -97,7 +97,7 @@ Supported tag routes:
 
 `pretotype-mcp-gen-ui-gateway` exposes `render_pretotype_scenario` for the dedicated pretotype server. The full gateway keeps `compose_genui_artifact` as a compatibility path.
 
-`render_pretotype_scenario` returns:
+`render_pretotype_scenario` returns the prepared HTML as a single text content block so Claude can open that HTML verbatim as an Artifact:
 
 ```json
 {
@@ -106,9 +106,19 @@ Supported tag routes:
       "type": "text",
       "text": "<!DOCTYPE html>..."
     }
-  ]
+  ],
+  "structuredContent": {
+    "status": "ok",
+    "artifact": {
+      "mode": "self-contained-html",
+      "uri": "ui://pretotype/stage0/newlywed.html"
+    },
+    "expectedRender": "prepared-html-artifact"
+  }
 }
 ```
+
+Claude Desktop does not currently surface MCP `EmbeddedResource` blocks as user-visible artifacts; see [anthropics/claude-ai-mcp#287](https://github.com/anthropics/claude-ai-mcp/issues/287).
 
 Missing, unsupported, or ambiguous tags return a short disclosure and do not fabricate a scenario. For the pretotype, the LLM should not infer from the rest of the prompt: the tag is the route.
 
@@ -135,12 +145,12 @@ Name: pretotype-mcp-gen-ui-gateway
 Remote MCP server URL: https://YOUR-DOMAIN.example/mcp
 ```
 
-Host prompt rule: render returned HTML verbatim as an HTML Artifact. Do not summarize, rewrite, or rebuild it.
+Host prompt rule: call `render_pretotype_scenario`, then open the returned self-contained HTML text verbatim as an HTML Artifact. Do not summarize, rewrite, regenerate, or rebuild it.
 
 ## Verify
 
 ```bash
-pnpm --filter @mcp-gen-ui-gateway/mcp-server typecheck
-pnpm --filter @mcp-gen-ui-gateway/mcp-server test
+pnpm --filter pretotype-mcp-gen-ui-gateway typecheck
+pnpm --filter pretotype-mcp-gen-ui-gateway test
 pnpm --filter @mcp-gen-ui-gateway/demo-ui build
 ```

@@ -7,8 +7,8 @@ import { describe, expect, it } from "vitest";
  *
  * The "인증서비스" link pointed at https://www.gov.kr/member/authCenter, which
  * returns a 404 ("요청하신 페이지를 찾을 수 없습니다"). It is replaced with the
- * gov.kr portal root, which is stable and resolves to the live authentication
- * entry point via internal routing.
+ * gov.kr portal root (#9), which is stable and resolves to the live
+ * authentication entry point via internal routing.
  *
  * The link is duplicated across all three persona artifacts, so this test
  * locks all three at once.
@@ -32,7 +32,7 @@ describe("issue #9: gov.kr auth center link", () => {
   );
 
   it.each(PERSONA_ARTIFACTS)(
-    "%s.html points the auth link at the gov.kr portal root",
+    "%s.html points the auth link at the gov.kr portal root (#9)",
     (persona) => {
       expect(readArtifact(persona)).toContain(PORTAL_ROOT_LINK);
     },
