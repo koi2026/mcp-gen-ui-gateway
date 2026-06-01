@@ -22,6 +22,19 @@
 
 ---
 
+## 저장소 한눈에 보기
+
+이 저장소의 상시 제품 브랜치는 두 개입니다. 그 외 브랜치는 명시적으로 문서화된 `release/*` 또는 `support/*`가 아니라면 임시 PR 작업 브랜치입니다.
+
+| 브랜치 | 의미 | 사용처 |
+|--------|------|--------|
+| `main` | 공개 프로젝트 홈 + 향후 real-gateway 트랙 | README/community files, repo automation, schema/core/MCP gateway 작업 |
+| `pretotype/genui-demo` | 완료된 Stage 0 회귀 기준선 + 0.5/0.6 pretotype-family 진화 | fixed Artifacts, korean-law GenUI renderer, federation experiments |
+
+머지된 기능 브랜치는 제품 표면이 아닙니다. 저장소 자동화는 deterministic safety gate 뒤에서만 merge 완료 PR 브랜치 정리와 linked issue follow-up을 돕습니다.
+
+---
+
 ## 왜 MCP Gen UI Gateway인가?
 
 한국 공공서비스는 수십 개의 포털(정부24, 홈택스, data.go.kr, 법령정보원)에 분산되어 있습니다. 이사를 처음 가는 신혼부부, 프리랜서, 박사후연구원 모두 같은 근본 문제에 직면합니다: 같은 정보가 존재하지만 **무엇이 중요하고 무엇을 먼저 해야 하는지는 맥락에 따라 완전히 다릅니다**.

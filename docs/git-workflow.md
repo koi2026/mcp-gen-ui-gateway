@@ -2,7 +2,16 @@
 
 **[한국어 →](git-workflow.ko.md)**
 
-This repository follows GitHub Flow. `main` is always in a deployable state; all changes go through a feature branch and PR review before merging.
+This repository follows GitHub Flow. `main` and `pretotype/genui-demo` are the always-on product branches; all changes go through a feature branch and PR review before merging.
+
+## Long-lived branches
+
+| Branch | Role | Use |
+|--------|------|-----|
+| `main` | Public project home + future real-gateway track | README/community files, repo automation, schema/core/MCP gateway work |
+| `pretotype/genui-demo` | Completed Stage 0 regression baseline + 0.5/0.6 pretotype-family evolution | fixed Artifacts, korean-law GenUI renderer, federation experiments |
+
+All other branches are temporary PR branches unless explicitly documented as `release/*` or `support/*`.
 
 ---
 
@@ -64,7 +73,7 @@ Closes #42
 ## Typical Command Flow
 
 ```bash
-# Create a branch from main
+# Create a branch from the correct long-lived branch
 git switch -c feat/example-work
 
 # Stage and commit atomically
@@ -79,7 +88,7 @@ To incorporate upstream changes while working on a branch:
 
 ```bash
 git fetch origin
-git rebase origin/main        # or git merge origin/main
+git rebase origin/main        # or the relevant long-lived branch
 ```
 
 ---
@@ -105,6 +114,22 @@ git rebase origin/main        # or git merge origin/main
 | **Squash and merge** *(default)* | Collapses commits into one clean entry on `main` |
 | Rebase and merge | When each commit independently tells a meaningful story |
 | Merge commit | Only when preserving feature-branch history is explicitly required |
+
+---
+
+## Branch retirement
+
+After a PR is squash-merged, its temporary branch is no longer part of the product surface.
+
+- Delete merged PR branches with GitHub's "Delete branch" button or `git push origin --delete <branch>`.
+- Local cleanup: `git fetch --prune` and `git branch -d <branch>`.
+- Exceptions: `main`, `pretotype/genui-demo`, documented `release/*` and `support/*` branches, stacked PR bases, and branches marked with `keep-branch` or `do-not-delete-branch`.
+
+The [branch retirement policy](branch-retirement-policy.md) is the source of truth for the assistant that comments on, and optionally deletes, safe merged PR branches.
+
+## Linked issue follow-up
+
+Merged PRs that reference issues with `Refs #N` do not close those issues automatically. Use the [linked issue follow-up policy](linked-issue-follow-up-policy.md) as the source of truth for the assistant that comments on, and optionally closes, referenced issues after PR merge.
 
 ---
 

@@ -49,14 +49,17 @@ pnpm mcp        # stdio MCP 서버 실행
 ### 코드 기여
 
 1. 레포를 포크하거나 (쓰기 권한이 있다면) 피처 브랜치를 만듭니다.
-2. `main`에서 브랜치를 만들 때 [docs/git-workflow.ko.md](docs/git-workflow.ko.md)의 접두어를 따릅니다:
+2. 올바른 장기 브랜치에서 시작합니다:
+   - `main`: 공개 프로젝트 홈, repo automation, 향후 real-gateway 작업
+   - `pretotype/genui-demo`: Stage 0/0.5/0.6 pretotype-family 작업
+3. [docs/git-workflow.ko.md](docs/git-workflow.ko.md)의 접두어를 따릅니다:
    - `feat/...` 새 기능
    - `fix/...` 버그 수정
    - `docs/...` 문서만
    - `chore/...` 빌드, 설정, 툴링
-3. 변경사항을 만들고 새 기능에는 테스트를 포함합니다.
-4. 로컬에서 `pnpm typecheck`, `pnpm test`, `pnpm build`가 모두 통과하는지 확인합니다.
-5. PR 템플릿을 사용해 `main` 대상으로 PR을 열어주세요.
+4. 변경사항을 만들고 새 기능에는 테스트를 포함합니다.
+5. 로컬에서 `pnpm typecheck`, `pnpm test`, `pnpm build`가 모두 통과하는지 확인합니다.
+6. PR 템플릿을 사용해 시작한 브랜치를 대상으로 PR을 열어주세요.
 
 **스택 PR:** 여러 단계로 나뉜 작업은 단계별로 PR을 하나씩 열고, 각 PR의 base를 이전 단계 브랜치로 설정합니다(`main`이 아님). PR 설명의 *스택 위치* 섹션에 순서를 명확히 기술합니다.
 
@@ -68,7 +71,8 @@ pnpm mcp        # stdio MCP 서버 실행
 - PR 제목은 Conventional Commits 형식을 따릅니다: `feat(scope): ...`, `fix(scope): ...`, `docs: ...`, `chore: ...`, `refactor(scope): ...`
 - 적절한 라벨을 추가합니다: `bug` / `enhancement` / `documentation` / `architecture` 중 하나, 그리고 해당하면 `role:?` (A/B/C)와 `stage:N`.
 - 기본 머지 전략은 Squash and merge입니다; 머지 전 커밋 이력을 깔끔하게 유지합니다.
-- `main`에 직접 push하거나 공유 브랜치에 force-push하지 않습니다.
+- `main` 또는 `pretotype/genui-demo`에 직접 push하거나 공유 브랜치에 force-push하지 않습니다.
+- squash-merge 후에는 branch-retirement automation 또는 maintainer가 유지 대상으로 표시하지 않은 임시 PR 브랜치를 삭제합니다.
 
 ---
 
@@ -126,7 +130,7 @@ chore: 빌드 메타데이터 업데이트
 | `packages/schema` | Zod 도메인 스키마 + JSON Schema 내보내기 |
 | `packages/core` | 트랜스포트 중립 도구 서비스, 픽스처, SQLite 저장소 |
 | `packages/mcp-server` | stdio MCP 서버 진입점 |
-| `packages/pretotype-server` | June 4 데모용 throwaway 프리토타입 MCP 서버 (실제 게이트웨이와 분리) |
+| `packages/pretotype-server` | `pretotype/genui-demo`에 유지되는 완료된 회귀 기준선용 프리토타입 MCP 서버 (실제 게이트웨이와 분리) |
 | `packages/browser-assist` | Playwright 경계 (실험적, 격리됨) |
 | `apps/demo-ui` | Vite React 데모 — GenUI 렌더러 + 정부24 스타일 UI |
 

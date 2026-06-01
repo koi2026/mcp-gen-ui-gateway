@@ -2,7 +2,16 @@
 
 **[English →](git-workflow.md)**
 
-이 저장소는 GitHub Flow를 기본으로 사용합니다. `main`은 항상 배포 가능한 상태로 유지하고, 모든 변경은 기능 단위 브랜치에서 작업한 뒤 PR review를 거쳐 병합합니다.
+이 저장소는 GitHub Flow를 기본으로 사용합니다. `main`과 `pretotype/genui-demo`가 상시 제품 브랜치이며, 모든 변경은 기능 단위 브랜치에서 작업한 뒤 PR review를 거쳐 병합합니다.
+
+## 장기 브랜치
+
+| 브랜치 | 역할 | 사용처 |
+|--------|------|--------|
+| `main` | 공개 프로젝트 홈 + 향후 real-gateway 트랙 | README/community files, repo automation, schema/core/MCP gateway 작업 |
+| `pretotype/genui-demo` | 완료된 Stage 0 회귀 기준선 + 0.5/0.6 pretotype-family 진화 | fixed Artifacts, korean-law GenUI renderer, federation experiments |
+
+그 외 브랜치는 명시적으로 문서화된 `release/*` 또는 `support/*`가 아니라면 임시 PR 브랜치입니다.
 
 ---
 
@@ -64,7 +73,7 @@ Closes #42
 ## 일반 명령 흐름
 
 ```bash
-# main에서 브랜치 생성
+# 올바른 장기 브랜치에서 브랜치 생성
 git switch -c feat/example-work
 
 # 변경사항 stage 및 atomic commit
@@ -79,7 +88,7 @@ git push origin feat/example-work
 
 ```bash
 git fetch origin
-git rebase origin/main        # 또는 git merge origin/main
+git rebase origin/main        # 또는 관련 장기 브랜치
 ```
 
 ---
@@ -105,6 +114,22 @@ git rebase origin/main        # 또는 git merge origin/main
 | **Squash and merge** *(기본)* | 여러 커밋을 하나로 합쳐 `main`에 깔끔하게 반영 |
 | Rebase and merge | 각 커밋이 독립적으로 의미 있는 경우 |
 | Merge commit | 피처 브랜치 이력 보존이 명시적으로 필요한 경우에만 |
+
+---
+
+## 브랜치 은퇴
+
+PR이 squash-merge되면 해당 임시 브랜치는 더 이상 제품 표면이 아닙니다.
+
+- GitHub의 "Delete branch" 버튼 또는 `git push origin --delete <branch>`로 merge 완료 PR 브랜치를 삭제합니다.
+- 로컬 정리: `git fetch --prune` 후 `git branch -d <branch>`.
+- 예외: `main`, `pretotype/genui-demo`, 문서화된 `release/*`와 `support/*`, stacked PR의 base 브랜치, `keep-branch` 또는 `do-not-delete-branch`로 표시된 브랜치.
+
+[브랜치 은퇴 정책](branch-retirement-policy.md)이 안전한 merge 완료 PR 브랜치에 코멘트하고, 설정에 따라 삭제하는 assistant의 source of truth입니다.
+
+## 연결 이슈 follow-up
+
+`Refs #N`으로 이슈를 참조한 PR은 merge되어도 이슈를 자동으로 닫지 않습니다. PR merge 후 참조된 이슈에 코멘트하고, 설정에 따라 닫는 assistant의 source of truth는 [linked issue follow-up policy](linked-issue-follow-up-policy.md)입니다.
 
 ---
 

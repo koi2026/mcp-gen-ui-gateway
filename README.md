@@ -22,6 +22,19 @@ It is **early**. What you can run and see today is a **working pretotype** on th
 
 ---
 
+## Repository at a glance
+
+This repository has two always-on product branches; all other branches should be temporary PR work unless explicitly documented as `release/*` or `support/*`.
+
+| Branch | Meaning | Use it for |
+|--------|---------|------------|
+| `main` | Public project home and future real-gateway track | README/community files, repo automation, schema/core/MCP gateway work |
+| `pretotype/genui-demo` | Completed Stage 0 regression baseline plus 0.5/0.6 pretotype-family evolution | fixed Artifacts, korean-law GenUI renderer, federation experiments |
+
+Merged feature branches are not the product surface. Repo automation now helps maintainers retire merged PR branches and follow up linked issues, while keeping deletion/closure behind deterministic safety gates.
+
+---
+
 ## Why MCP Gen UI Gateway?
 
 Korean public services span dozens of portals (Government24, HomeTax, data.go.kr, law.go.kr). A first-time mover — a newlywed, a freelancer, a postdoctoral researcher — faces the same core problem: the same raw information exists, but **what matters and what to do first differs entirely by context**.
