@@ -89,6 +89,8 @@ PR은 review하기 쉬운 작은 크기로 유지한다.
 
 ## Branch retirement
 
+> 정식 기준(SoT)은 [docs/branch-retirement-policy.md](branch-retirement-policy.md)이며, 이를 집행하는 자동화는 [`.github/workflows/branch-retirement-assistant.yml`](../.github/workflows/branch-retirement-assistant.yml)에 있다. 아래는 한국어 요약으로, 충돌 시 정책 문서가 우선한다.
+
 PR이 squash-merge되면 그 브랜치의 목적은 끝난다.
 
 - GitHub의 "Delete branch" 버튼 또는 `git push origin --delete <branch>`로 원격 PR 브랜치를 삭제한다.
