@@ -43,14 +43,17 @@ Accepted RFCs are recorded under [`docs/adr/`](docs/adr/) as numbered Architectu
 ### Submitting Code
 
 1. Fork the repository (or create a feature branch if you have write access).
-2. Branch from `main` following the prefixes in `docs/git-workflow.md`:
+2. Branch from the correct long-lived branch:
+   - `main` for the public project home and future real-gateway work.
+   - `pretotype/genui-demo` for Stage 0/0.5/0.6 pretotype-family work.
+3. Use the prefixes in `docs/git-workflow.md`:
    - `feat/...` new feature
    - `fix/...` bug fix
    - `docs/...` documentation only
    - `chore/...` build, config, or tooling
-3. Make changes, including tests for new functionality.
-4. Ensure `pnpm typecheck`, `pnpm test`, and `pnpm build` all pass locally.
-5. Open a PR against `main` using the pull request template.
+4. Make changes, including tests for new functionality.
+5. Ensure `pnpm typecheck`, `pnpm test`, and `pnpm build` all pass locally.
+6. Open a PR against the branch you started from using the pull request template.
 
 **Stacked PRs:** For multi-stage work, open one PR per stage and set each PR's base to the previous stage's branch (not `main`). Use the PR description's *Stack position* section to clarify ordering for reviewers.
 
@@ -60,7 +63,8 @@ Accepted RFCs are recorded under [`docs/adr/`](docs/adr/) as numbered Architectu
 - PR title follows Conventional Commits: `feat(scope): ...`, `fix(scope): ...`, `docs: ...`, `chore: ...`, `refactor(scope): ...`.
 - Add appropriate labels: one of `bug` / `enhancement` / `documentation` / `architecture`, plus `role:?` (A/B/C) and `stage:N` when applicable.
 - Squash and merge is the default merge strategy; keep commit history clean before merge.
-- Do not push to `main` directly; do not force-push shared branches.
+- Do not push to `main` or `pretotype/genui-demo` directly; do not force-push shared branches.
+- After squash-merge, delete the remote PR branch unless it is a documented long-lived branch.
 
 ## Commit Messages
 
@@ -110,7 +114,7 @@ The commit body should explain **why** the change was made and **how** you verif
 | `packages/schema` | Zod domain schemas and JSON Schema export |
 | `packages/core` | Transport-neutral tool service, fixtures, SQLite store |
 | `packages/mcp-server` | stdio MCP server entry point |
-| `packages/pretotype-server` | Throwaway pretotype MCP server for the June 4 demo (separate from the real gateway) |
+| `packages/pretotype-server` | Pretotype MCP server kept as a completed, stable regression baseline (separate from the real gateway, not merged to main) |
 | `packages/browser-assist` | Playwright boundary (experimental, isolated) |
 | `apps/demo-ui` | Vite React demo — GenUI renderer and Gov24-style UI |
 

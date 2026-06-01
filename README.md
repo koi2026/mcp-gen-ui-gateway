@@ -4,6 +4,17 @@ Open-source MCP gateway for public-service discovery and GenUI rendering.
 
 The MVP focuses on Korean public-service and Government24-style gateway UX. It exposes deterministic MCP tools, validates domain JSON with Zod, records snapshots and change logs in SQLite, and renders fixture-backed public API/MCP results in a Vite React demo UI.
 
+## Repository at a glance
+
+This repository has two long-lived branches and everything else should be temporary PR work:
+
+| Branch | Meaning | Use it for |
+|--------|---------|------------|
+| `main` | Public project home and future real-gateway track | README/community files, schema/core/MCP gateway work |
+| `pretotype/genui-demo` | Completed Stage 0 regression baseline plus 0.5/0.6 pretotype-family evolution | fixed Artifacts, korean-law GenUI renderer, federation experiments |
+
+Merged feature branches are not part of the product surface. After a PR is squash-merged, retire its remote branch unless it is one of the two long-lived branches above. The product story is the **Version Ladder** below, not the historical branch list.
+
 ## Role C: Frontend / GenUI Renderer / Demo DevOps
 
 Role C owns the public-service UI layer that turns public OpenAPI and MCP Tool responses into user-facing Government24-like screens. The current React demo provides a reusable GenUI renderer foundation for arbitrary government API results, including summary sections, metric cards, service actions, data tables, source status, fallback visibility, and tool traces.
