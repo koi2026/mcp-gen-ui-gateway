@@ -26,7 +26,7 @@ jobs:
         uses: actions/github-script@v7
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          BRANCH_RETIREMENT_MODEL: ${{ vars.BRANCH_RETIREMENT_MODEL || 'openrouter/auto' }}
+          BRANCH_RETIREMENT_MODEL: ${{ vars.BRANCH_RETIREMENT_MODEL || 'qwen/qwen3.7-max' }}
           DELETE_ENABLED: ${{ inputs.delete_enabled || vars.BRANCH_RETIREMENT_DELETE_ENABLED || 'false' }}
         with:
           script: |
@@ -103,7 +103,7 @@ jobs:
                     'X-Title': 'mcp-gen-ui-gateway branch retirement assistant',
                   },
                   body: JSON.stringify({
-                    model: process.env.BRANCH_RETIREMENT_MODEL || 'openrouter/auto',
+                    model: process.env.BRANCH_RETIREMENT_MODEL || 'qwen/qwen3.7-max',
                     messages: [
                       {
                         role: 'system',

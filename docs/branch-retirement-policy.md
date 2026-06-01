@@ -67,7 +67,7 @@ deletion rights. The decision kind is one of `delete`, `comment-only`, or `hold`
 
 The pass/fail decision is computed entirely from the deterministic checks above.
 An optional OpenRouter call (enabled only when `OPENROUTER_API_KEY` is set;
-model from `BRANCH_RETIREMENT_MODEL`, default `openrouter/auto`) may rephrase the
+model from `BRANCH_RETIREMENT_MODEL`, default `qwen/qwen3.7-max`) may rephrase the
 maintainer comment for readability. **The AI never overrides a safety gate** —
 if the call is unavailable, a deterministic comment is used instead.
 
