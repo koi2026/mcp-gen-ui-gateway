@@ -120,6 +120,10 @@ PR이 squash-merge되면 그 브랜치의 목적은 끝난다.
 봇은 삭제 전에 PR에 한 줄 근거를 남긴다: `merged into <base>, no open stacked PRs, no keep label, branch is temporary`.
 이 저장소의 기본값은 **merge된 임시 PR 브랜치는 닫고, 판단 애매한 브랜치는 label/comment로 사람에게 넘기는 것**이다.
 
+## Linked issue follow-up
+
+Merged PRs that reference issues with `Refs #N` do not close those issues automatically. Use the [linked issue follow-up policy](linked-issue-follow-up-policy.md) as the source of truth for the assistant that comments on, and optionally closes, referenced issues after PR merge.
+
 ## Local Hygiene
 
 - 생성된 임시 스크린샷은 확인 후 삭제한다.
