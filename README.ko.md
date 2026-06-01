@@ -181,7 +181,14 @@ Claude가 정부24 스타일 HTML Artifact를 열어야 합니다. 클론한 `pr
 
 ## 로드맵
 
-제품은 **버전마다 능력 하나씩** 성장합니다. 0.5와 0.6은 동일한 GenUI 렌더러를 공유하며 — *누가 데이터를 가져오는가*만 달라집니다. (라이브 상태 보드와 도메인 용어집은 version-ladder 문서와 함께 활성 작업 브랜치에 있습니다.)
+제품은 **버전마다 능력 하나씩** 성장합니다. 0.5와 0.6은 동일한 GenUI 렌더러를 공유하며 — *누가 데이터를 가져오는가*만 달라집니다:
+
+```text
+0.5   Claude (글루) ─► korean-law-mcp + pretotype-genui ─► GenUI Artifact
+0.6   Claude ─► gateway ─► korean-law-mcp ─► GenUI ─► Artifact
+```
+
+**0.5**에서는 Claude가 호스트 글루로서 두 형제 커넥터를 호출하고, **0.6**에서는 게이트웨이가 하위 MCP 서버를 직접 오케스트레이션하므로 Claude에게는 커넥터가 하나로 보입니다. (라이브 상태 보드와 도메인 용어집은 version-ladder 문서와 함께 활성 작업 브랜치에 있습니다.)
 
 | 버전 | 새로 더하는 능력 | 오케스트레이션 | 커넥터 | 상태 |
 |------|------------------|----------------|--------|------|
@@ -204,7 +211,7 @@ Claude가 정부24 스타일 HTML Artifact를 열어야 합니다. 클론한 `pr
 mcp-gen-ui-gateway/  (main 브랜치)
 ├── packages/
 │   ├── schema/         Zod 스키마 — 의도 타입, 컴포넌트 팔레트, MCP I/O 계약
-│   ├── core/           Matrix 채점 엔진 + 도구 서비스 (G-1 MVP, 미검증)
+│   ├── core/           도구 서비스 + 초기 추천 스켈레톤 (G-1 MVP; Matrix는 G-2 예정)
 │   ├── mcp-server/     MCP 게이트웨이 엔트리포인트 — 도구 + SQLite 저장소 (G-1 MVP)
 │   └── browser-assist/ 실험적 Playwright 경계, core와 격리
 ├── docs/
@@ -219,7 +226,7 @@ mcp-gen-ui-gateway/  (main 브랜치)
 | 패키지 | 책임 | 성숙도 |
 |--------|------|-------|
 | `schema` | Zod 타입 정의 + JSON Schema 내보내기 | 지원 |
-| `core` | Matrix 채점, 도구 서비스, 외부 의존 없음 | G-1 MVP, 미검증 |
+| `core` | 도구 서비스 + 초기 추천 스켈레톤, 외부 의존 없음; Matrix는 G-2 예정 | G-1 MVP, 미검증 |
 | `mcp-server` | MCP 도구 등록, SQLite 변경 로그 | G-1 MVP, 미검증 |
 | `browser-assist` | 실험적 gov24 실시간 소스 경계 | 실험적, 격리 |
 

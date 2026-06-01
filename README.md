@@ -182,7 +182,14 @@ Claude should open a Government24-style HTML Artifact. The cloned `pretotype/gen
 
 ## Roadmap
 
-The product grows **one capability per version**. Versions 0.5 and 0.6 share the same GenUI renderer — only *who fetches the data* changes. (The live status board and domain glossary live on the active working branches, alongside the version-ladder docs.)
+The product grows **one capability per version**. Versions 0.5 and 0.6 share the same GenUI renderer — only *who fetches the data* changes:
+
+```text
+0.5   Claude (glue) ─► korean-law-mcp + pretotype-genui ─► GenUI Artifact
+0.6   Claude ─► gateway ─► korean-law-mcp ─► GenUI ─► Artifact
+```
+
+In **0.5** Claude is the host glue calling two sibling connectors; in **0.6** the gateway orchestrates downstream MCP servers itself, so Claude sees a single connector. (The live status board and domain glossary live on the active working branches, alongside the version-ladder docs.)
 
 | Version | New capability | Orchestration | Connectors | Status |
 |---------|----------------|---------------|------------|--------|
@@ -205,7 +212,7 @@ The product grows **one capability per version**. Versions 0.5 and 0.6 share the
 mcp-gen-ui-gateway/  (main branch)
 ├── packages/
 │   ├── schema/         Zod schemas — intent types, component palette, MCP I/O contracts
-│   ├── core/           Matrix scoring engine + tool service (G-1 MVP, unverified)
+│   ├── core/           Tool service + early recommender skeleton (G-1 MVP; Matrix planned for G-2)
 │   ├── mcp-server/     MCP gateway entrypoint — tools + SQLite store (G-1 MVP)
 │   └── browser-assist/ Experimental Playwright boundary, isolated from core
 ├── docs/
@@ -220,7 +227,7 @@ mcp-gen-ui-gateway/  (main branch)
 | Package | Responsibility | Maturity |
 |---------|---------------|----------|
 | `schema` | Zod type definitions and JSON Schema export | supporting |
-| `core` | Matrix scoring, tool service, zero external deps | G-1 MVP, unverified |
+| `core` | Tool service + early recommender skeleton, zero external deps; Matrix planned for G-2 | G-1 MVP, unverified |
 | `mcp-server` | MCP tool registration, SQLite change log | G-1 MVP, unverified |
 | `browser-assist` | Experimental gov24 live-source boundary | experimental, isolated |
 
