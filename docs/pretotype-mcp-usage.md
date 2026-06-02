@@ -46,9 +46,9 @@ Each JSON file explains the staged prompt, exact tag, selected artifact, surface
       "id": "hero-slides",
       "kind": "image",
       "delivery": "inline-data-url",
-      "format": "jpeg",
+      "format": "webp",
       "count": 3,
-      "note": "HTML img src data URL로 포함"
+      "note": "HTML img src data URL로 포함; JPEG 원본은 compress-assets로 WebP 재인코딩"
     },
     {
       "id": "font-stack",
@@ -123,6 +123,28 @@ Claude Desktop does not currently surface MCP `EmbeddedResource` blocks as user-
 Missing, unsupported, or ambiguous tags return a short disclosure and do not fabricate a scenario. For the pretotype, the LLM should not infer from the rest of the prompt: the tag is the route.
 
 The returned HTML should not require sibling assets. Images, CSS, and runtime JS are inline; official portal URLs remain only as outbound handoff links.
+
+
+## Payload Budget
+
+The Stage 0 tool response is a single text block, so each embedded HTML file must stay within the maintained **921,600 byte** budget. This leaves headroom below clients that reject tool results around 1 MB while preserving the self-contained Artifact contract.
+
+Current compressed sizes:
+
+| Artifact | Bytes |
+| --- | ---: |
+| `embedded/freelancer.html` | 882,208 |
+| `embedded/newlywed.html` | 819,333 |
+| `embedded/postdoc.html` | 778,028 |
+
+Run the official compressor after changing embedded HTML or image data URLs:
+
+```bash
+pnpm --filter pretotype-mcp-gen-ui-gateway compress-assets
+pnpm --filter pretotype-mcp-gen-ui-gateway test
+```
+
+Do not externalize images or chunk the response unless the Stage 0 Artifact contract is explicitly changed.
 
 ## Run
 
