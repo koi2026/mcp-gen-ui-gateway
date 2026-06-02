@@ -1,8 +1,9 @@
-import { readFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
 import { describe, expect, it } from "vitest";
 import sharp from "sharp";
-import { compressHtml, encodeToBudget, extractRasterDataUrls } from "./compress-embedded-assets.js";
+import { compressFile, compressHtml, encodeToBudget, extractRasterDataUrls } from "./compress-embedded-assets.js";
 
 const MAX_BYTES = 921_600;
 const EMBEDDED_FILES = ["freelancer.html", "newlywed.html", "postdoc.html"];
@@ -64,5 +65,34 @@ describe("embedded asset compression", () => {
     expect(extractRasterDataUrls(html)).toHaveLength(1);
     const webpUrl = await encodeToBudget(jpeg, { quality: 80 });
     expect(webpUrl.startsWith("data:image/webp;base64,")).toBe(true);
+  });
+
+  it("applies the same compression policy to an arbitrary HTML file path", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "pretotype-compress-"));
+    const path = join(dir, "custom-artifact.html");
+    try {
+      const jpeg = await sharp({
+        create: {
+          width: 480,
+          height: 270,
+          channels: 3,
+          background: "#f97316"
+        }
+      }).jpeg({ quality: 90 }).toBuffer();
+      await writeFile(path, `<main><img src="data:image/jpeg;base64,${jpeg.toString("base64")}"></main>`);
+
+      const first = await compressFile(path, { maxBytes: MAX_BYTES });
+      const compressed = await readFile(path, "utf8");
+      const second = await compressFile(path, { maxBytes: MAX_BYTES });
+
+      expect(first.changed).toBe(true);
+      expect(first.bytes).toBeLessThanOrEqual(MAX_BYTES);
+      expect(compressed).not.toContain("data:image/jpeg");
+      expect(compressed).toContain("data:image/webp;base64,");
+      expect(second.changed).toBe(false);
+      expect(second.bytes).toBe(first.bytes);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

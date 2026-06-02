@@ -129,6 +129,14 @@ The returned HTML should not require sibling assets. Images, CSS, and runtime JS
 
 The Stage 0 tool response is a single text block, so each embedded HTML file must stay within the maintained **921,600 byte** budget. This leaves headroom below clients that reject tool results around 1 MB while preserving the self-contained Artifact contract.
 
+Use [Pretotype Embedded HTML Compression Policy](pretotype-embedded-compression.md) as the source of truth for the generalizable algorithm. The official compressor:
+
+- extracts only inline JPEG data URLs
+- searches the highest shared WebP quality `Q` in `[62, 90]` that keeps the whole HTML under budget
+- uses downscale only as a last-resort safety net
+- skips existing WebP payloads to keep reruns idempotent
+- hard-fails instead of externalizing images or chunking HTML
+
 Current compressed sizes:
 
 | Artifact | Bytes |
@@ -142,6 +150,12 @@ Run the official compressor after changing embedded HTML or image data URLs:
 ```bash
 pnpm --filter pretotype-mcp-gen-ui-gateway compress-assets
 pnpm --filter pretotype-mcp-gen-ui-gateway test
+```
+
+For a new HTML artifact that follows the same self-contained JPEG-data-URL shape:
+
+```bash
+pnpm --filter pretotype-mcp-gen-ui-gateway compress-assets -- path/to/artifact.html
 ```
 
 Do not externalize images or chunk the response unless the Stage 0 Artifact contract is explicitly changed.

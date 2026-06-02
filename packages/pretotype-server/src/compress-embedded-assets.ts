@@ -154,11 +154,36 @@ function embeddedFileUrl(filename: string) {
   return new URL(`../assets/embedded/${filename}`, import.meta.url);
 }
 
+function parseCliArgs(args: string[]) {
+  const files: string[] = [];
+  let maxBytes = DEFAULT_MAX_BYTES;
+
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
+    if (arg === "--") continue;
+    if (arg === "--max-bytes") maxBytes = Number(args[++i]);
+    else if (arg.startsWith("--max-bytes=")) maxBytes = Number(arg.slice("--max-bytes=".length));
+    else if (arg.startsWith("-")) throw new Error(`Unknown option: ${arg}`);
+    else files.push(arg);
+  }
+
+  if (!Number.isSafeInteger(maxBytes) || maxBytes <= 0) {
+    throw new Error(`Invalid --max-bytes value: ${maxBytes}`);
+  }
+
+  return { maxBytes, files };
+}
+
 async function main() {
-  for (const file of EMBEDDED_FILES) {
-    const result = await compressFile(embeddedFileUrl(file), { maxBytes: DEFAULT_MAX_BYTES });
+  const cli = parseCliArgs(process.argv.slice(2));
+  const targets = cli.files.length
+    ? cli.files.map((file) => ({ label: file, path: file }))
+    : EMBEDDED_FILES.map((file) => ({ label: file, path: embeddedFileUrl(file) }));
+
+  for (const target of targets) {
+    const result = await compressFile(target.path, { maxBytes: cli.maxBytes });
     const state = result.changed ? "compressed" : "unchanged";
-    console.log(`${state} ${file}: ${result.bytes} bytes`);
+    console.log(`${state} ${target.label}: ${result.bytes} bytes`);
   }
 }
 
