@@ -74,6 +74,10 @@ The product grows one capability per version. Versions 0.5 and 0.6 share the sam
 
 "Frozen" means the Stage 0 artifacts themselves are immutable (regression baseline); the pretotype *family* still grows additively (0.5, 0.6). **Federation** is what earns the "Gateway" name: one connector reuses downstream MCP servers (korean-law-mcp first) instead of re-implementing their APIs. It overcomes the host limitation that sibling connectors cannot call one another.
 
+> **Known bottleneck (honest):** today the demo requires pasting the [host instruction](#claude-desktop-pretotype-quick-start) once. A plain natural-language utterance does **not** yet reliably (1) auto-invoke the MCP tool, nor (2) auto-render the returned HTML as an Artifact. Tracked in [#48](../../issues/48) (auto tool-call) and [#49](../../issues/49) (auto Artifact render). The pretotype works around this with the pasted instruction; closing the gap is a later-track task.
+
+> **Where help is needed (Stage 0.5):** lock the `kind` list, scaffold the GenUI renderer tool + Zod input, and build the `action_plan` 5-step embedded HTML template. See [docs/STATUS.md](docs/STATUS.md) for the live checklist and [Team & Roles](#team--roles) for ownership.
+
 ### 0.5 vs 0.6 architecture
 
 Both versions render through the **same GenUI renderer**. The only differences are *who fetches the data* and *how many connectors the user wires*.
@@ -480,3 +484,10 @@ pnpm schemas
 - `render_dynamic_genui_template`: experimental Stage 3 tool; renders the dynamic `GenUIResponse` through an HTML template without changing the Stage 0 fixed artifact route.
 
 The server does not include an LLM. The MCP host is expected to orchestrate natural language, follow-up questions, and tool calls.
+
+## License
+
+This project is licensed under the [Apache License 2.0](LICENSE).
+
+Third-party open-source components bundled or built upon by this project, with their
+licenses and copyright notices, are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
