@@ -18,15 +18,33 @@ This repository has two long-lived branches and everything else should be tempor
 
 Merged feature branches are not part of the product surface. After a PR is squash-merged, retire its remote branch unless it is one of the two long-lived branches above. The product story is the **Version Ladder** below, not the historical branch list.
 
-## Role C: Frontend / GenUI Renderer / Demo DevOps
+## Team & Roles
 
-Role C owns the public-service UI layer that turns public OpenAPI and MCP Tool responses into user-facing Government24-like screens. The current React demo provides a reusable GenUI renderer foundation for arbitrary government API results, including summary sections, metric cards, service actions, data tables, source status, fallback visibility, and tool traces.
+Contribution is organized by **function, not by person**. Each role describes a set of
+responsibilities and review rights — anyone can act in more than one role, and roles carry
+no individual assignee. PRs and issues are tagged with the matching `role:*` label so that
+review and ownership are clear without naming individuals.
 
-In team architecture, this role sits after the MCP backend and AI orchestration layers:
+| Role | Label | Responsibilities | Primary areas |
+|------|-------|------------------|---------------|
+| **Maintainer** | `role:maintainer` | Merge rights, releases, repo/CI governance, final review, security triage | `/.github/`, branch policy, release flow |
+| **Contributor** | `role:contributor` | Feature and bug-fix code across the monorepo, tests | `packages/*`, `apps/demo-ui` |
+| **Docs** | `role:docs` | README (KO/EN), ADRs, glossary, contributor docs | `README*.md`, `/docs/`, `CONTEXT.md` |
+| **AI-Automation** | `role:ai-automation` | Agent harness, repo bots, automation workflows | `/.claude/`, automation in `/.github/workflows/` |
 
-- Team A exposes public data sources as MCP tools and schemas.
-- Team B interprets user intent, calls tools, and produces GenUI response plans.
-- Team C renders those responses as trustworthy government-service UI and maintains the demo/deployment surface.
+Review requests are driven by [`.github/CODEOWNERS`](.github/CODEOWNERS) (path → role team),
+so there is no per-person reviewer mapping to maintain.
+
+### Architecture layers
+
+The runtime is layered; these are technical layers, not team names:
+
+- **Backend / tooling layer** exposes public data sources as MCP tools and Zod schemas.
+- **Orchestration layer** interprets user intent, calls tools, and produces GenUI response plans.
+- **Renderer layer** turns public OpenAPI and MCP Tool responses into trustworthy
+  Government24-like screens, and maintains the demo/deployment surface. The React demo
+  provides a reusable GenUI renderer foundation — summary sections, metric cards, service
+  actions, data tables, source status, fallback visibility, and tool traces.
 
 ## Scope
 

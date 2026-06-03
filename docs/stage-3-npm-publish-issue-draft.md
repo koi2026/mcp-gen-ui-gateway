@@ -1,7 +1,7 @@
 # [DRAFT] [Stage 3] npm publish: `pretotype-mcp-gen-ui-gateway`
 
 > Local draft for a GitHub issue. Not yet filed. See [ADR-0002](adr/0002-pretotype-server-standalone-npm-package.md).
-> Labels: `enhancement`, `role:C`, `stage:3`. Depends on: #3 (Stage 2 scenario data).
+> Labels: `enhancement`, `role:contributor`, `stage:3`. Depends on: #3 (Stage 2 scenario data).
 
 ## 목적
 

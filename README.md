@@ -147,6 +147,22 @@ render_pretotype_scenario를 { "utterance": "<사용자 발화 전체>" } 인자
 
 ---
 
+## 팀 역할
+
+기여는 **사람이 아니라 역할(기능) 단위**로 나눕니다. 각 역할은 책임과 리뷰 권한을 뜻하며,
+한 사람이 여러 역할을 맡을 수 있고 **개인 담당자명은 두지 않습니다.** 이슈·PR에는 대응하는
+`role:*` 라벨을 붙여, 이름 없이도 소유와 리뷰가 분명해지도록 합니다.
+
+| 역할 | 라벨 | 책임 | 주요 영역 |
+|------|------|------|-----------|
+| **Maintainer** | `role:maintainer` | 병합·릴리스·CI/저장소 거버넌스, 최종 리뷰, 보안 트리아지 | `/.github/`, 브랜치 정책 |
+| **Contributor** | `role:contributor` | 모노레포 전반의 기능/버그 코드, 테스트 | `packages/*`, `apps/demo-ui` |
+| **Docs** | `role:docs` | README(KO/EN)·ADR·용어집·기여 문서 | `README*.md`, `/docs/`, `CONTEXT.md` |
+| **AI-Automation** | `role:ai-automation` | 에이전트 하네스·저장소 봇·자동화 워크플로우 | `/.claude/`, `/.github/workflows/` |
+
+리뷰 요청은 [`.github/CODEOWNERS`](.github/CODEOWNERS)(경로 → 역할 팀)가 처리하므로,
+개인별 리뷰어 매핑을 따로 관리하지 않습니다.
+
 ## 더 알아보기
 
 | 무엇을 | 어디서 |
