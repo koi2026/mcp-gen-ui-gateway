@@ -32,6 +32,39 @@ scenarios/
 
 The JSON files are human-readable routing manifests. The HTML files are the actual Claude Artifact payloads. Each HTML file contains its CSS, runtime JavaScript, photos, and Government24 logo inline, so Claude does not need to create, fetch, or attach separate assets.
 
+
+## Embedded Artifact Payload Budget
+
+Stage 0 artifacts are returned through the MCP tool-result path as a single text block. Keep each checked-in HTML file at or below **921,600 bytes** so clients with a 1 MB result limit can receive the prepared Artifact.
+
+The canonical compression policy is maintained in [Pretotype Embedded HTML Compression Policy](../../docs/pretotype-embedded-compression.md). In short:
+
+- Keep Stage 0 images inline; do not add sibling asset fetches unless the `self-contained-html` contract changes.
+- Re-encode inline JPEG data URLs to WebP data URLs with the shared quality-search policy documented there.
+- Skip existing WebP data URLs so repeated runs are idempotent and do not degrade image quality.
+- Do not chunk or split the HTML for normal Stage 0 delivery; Claude should receive one verbatim HTML text block.
+
+Current budgeted artifact sizes:
+
+| Artifact | Bytes |
+| --- | ---: |
+| `embedded/freelancer.html` | 882,208 |
+| `embedded/newlywed.html` | 819,333 |
+| `embedded/postdoc.html` | 778,028 |
+
+After editing embedded HTML or image data URLs, run:
+
+```bash
+pnpm --filter pretotype-mcp-gen-ui-gateway compress-assets
+pnpm --filter pretotype-mcp-gen-ui-gateway test
+```
+
+For a new one-off HTML artifact, run the same compressor against the explicit path:
+
+```bash
+pnpm --filter pretotype-mcp-gen-ui-gateway compress-assets -- path/to/artifact.html
+```
+
 ## Claude Desktop Setup: Developer Clone/Build
 
 Use this path before the npm package is published. Claude Desktop will run the compiled MCP server from your local clone.
