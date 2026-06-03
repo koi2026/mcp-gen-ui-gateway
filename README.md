@@ -157,5 +157,6 @@ render_pretotype_scenario를 { "utterance": "<사용자 발화 전체>" } 인자
 | 프리토타입 아키텍처 / 라우팅 | [docs/pretotype-architecture.md](docs/pretotype-architecture.md) |
 | 설계 지시서 (한국어) | [PRETOTYPE.md](PRETOTYPE.md) |
 | 기여 방법 | [CONTRIBUTING.md](CONTRIBUTING.md) · [docs/git-workflow.md](docs/git-workflow.md) |
+| 사용 컴포넌트 라이선스 고지 | [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
 
-라이선스: [Apache-2.0](LICENSE)
+라이선스: [Apache-2.0](LICENSE) · 사용한 오픈소스 컴포넌트 고지는 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) 참고.

@@ -462,3 +462,10 @@ pnpm schemas
 - `render_dynamic_genui_template`: experimental Stage 3 tool; renders the dynamic `GenUIResponse` through an HTML template without changing the Stage 0 fixed artifact route.
 
 The server does not include an LLM. The MCP host is expected to orchestrate natural language, follow-up questions, and tool calls.
+
+## License
+
+This project is licensed under the [Apache License 2.0](LICENSE).
+
+Third-party open-source components bundled or built upon by this project, with their
+licenses and copyright notices, are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
