@@ -19,7 +19,8 @@
 ## ✅ Stage 0 — Pretotype (동결 기준선)
 - 정부서비스 고정 아티팩트(`[신혼부부]`/`[프리랜서]`/`[박사후연구원]`) — `packages/pretotype-server/assets/embedded/*.html`
 - 버그 #9(gov.kr 링크)·#10(transform-origin) PR #17/#18 머지
-- **불변.** Stage 0 산출물은 수정하지 않는다(회귀 기준선).
+- 버그 [#41](https://github.com/koi2026/mcp-gen-ui-gateway/issues/41) / PR [#43](https://github.com/koi2026/mcp-gen-ui-gateway/pull/43): MCP client 1MB tool-result 한도에 맞춰 inline image payload를 WebP로 압축하고 `compress-assets` budget guard 추가. 상세 기록은 [`docs/github-change-archive.md`](github-change-archive.md).
+- **불변.** Stage 0 산출물은 수정하지 않는다(회귀 기준선). 단, Artifact 전달 한도·공식 링크 오류처럼 Stage 0 demo 자체를 막는 결함은 이슈와 PR로 원인/검증을 남기고 최소 수정한다.
 
 ## 🔜 Stage 0.5 — korean-law 킬러 UX GenUI (다음 작업)
 

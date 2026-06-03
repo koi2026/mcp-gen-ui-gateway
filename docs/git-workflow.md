@@ -76,10 +76,30 @@ git push origin feat/example-work
 PR은 review하기 쉬운 작은 크기로 유지한다.
 
 - 실제 diff에 있는 내용만 설명한다.
+- 모든 PR은 이슈를 연결한다. 전체 해결이면 `Closes #123`, 일부 작업이나 후속이면 `Refs #123`를 사용한다.
 - breaking change가 있으면 PR을 멈추고 별도 논의한다.
 - README만 바꾸더라도 별도 브랜치에서 `add -> commit -> push -> PR` 흐름을 따른다.
-- PR description에는 변경 내용, 확인 방법, 남은 리스크를 적는다.
+- PR description에는 변경 내용, 원인/제약, 기각한 대안, 확인 방법, 남은 리스크를 적는다.
 - feedback은 GitHub review 기능으로 묶어서 남기는 것을 권장한다.
+
+## Issue -> PR -> Commit Trace
+
+변경 원인을 나중에 추적할 수 있도록 이슈, PR, 커밋은 같은 사실을 서로 다른 깊이로 기록한다.
+
+| 위치 | 반드시 남길 내용 | 예시 |
+|------|------------------|------|
+| Issue | 문제, 재현 절차, 기대/실제 결과, 환경 | `Tool result is too large. Maximum size is 1MB.` |
+| PR | 어떤 제약에서 어떤 해결을 택했는지, 기각한 대안, 검증 명령, 남은 리스크 | `Closes #41`, `Rejected: external assets` |
+| Commit body | 왜 바꿨는지, 검증 요약, 관련 이슈/PR | `Constraint: ...`, `Tested: ...`, `Not-tested: ...` |
+
+아래 중 하나에 해당하면 [`docs/github-change-archive.md`](github-change-archive.md)에 별도 항목을 추가한다.
+
+- MCP 도구 계약, Artifact 전달 방식, 또는 payload budget을 바꾼다.
+- 발표/데모 경로에 영향을 준다.
+- 장기 브랜치의 의미나 GitHub 운영 규칙을 바꾼다.
+- PR branch가 삭제된 뒤에도 원인과 검증 증거를 빠르게 찾아야 한다.
+
+아카이브 항목에는 issue, PR, merge commit, base/head branch, 제약, 기각한 대안, 검증 명령, 남은 리스크를 포함한다.
 
 병합 전략:
 

@@ -2,7 +2,18 @@
 
 <!-- What does this PR do? Link the related issue if applicable. -->
 
-Closes #
+Closes/Refs #
+
+## Context
+
+<!-- Why is this change needed? What failed or what gap does it close? -->
+
+## Constraints / rejected alternatives
+
+<!-- Note important constraints and alternatives rejected during implementation. -->
+
+- Constraint:
+- Rejected:
 
 ## Changes
 
@@ -19,6 +30,10 @@ Closes #
 - [ ] `pnpm test` passes
 - [ ] `pnpm build` passes
 - [ ] Manual smoke test in `pnpm dev`
+
+## Not tested / remaining risk
+
+<!-- Be explicit about anything not verified. -->
 
 ## Notes for reviewers
 
