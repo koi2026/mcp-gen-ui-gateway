@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { buildChecklist, buildComment, classifyFile, riskNotes, summarizeFiles } from './pr-first-pass-reviewer.mjs';
+import {
+  buildChecklist,
+  buildComment,
+  classifyFile,
+  isReadOnlyCommentPermissionError,
+  riskNotes,
+  summarizeFiles,
+} from './pr-first-pass-reviewer.mjs';
 
 const pr = {
   number: 77,
@@ -57,5 +64,14 @@ describe('pr first-pass reviewer', () => {
     expect(body).toContain('<!-- pr-first-pass-reviewer -->');
     expect(body).toContain('not** an approval');
     expect(body).toContain('Reviewer checklist');
+  });
+
+  it('detects read-only GitHub token comment failures as non-blocking', () => {
+    const error = new Error(
+      'GitHub API POST /repos/example/repo/issues/55/comments failed: 403 {"message":"Resource not accessible by integration"}',
+    );
+
+    expect(isReadOnlyCommentPermissionError(error)).toBe(true);
+    expect(isReadOnlyCommentPermissionError(new Error('GitHub API failed: 500'))).toBe(false);
   });
 });

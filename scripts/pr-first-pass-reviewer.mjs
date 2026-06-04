@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFile, writeFile } from 'node:fs/promises';
+import { appendFile, readFile, writeFile } from 'node:fs/promises';
 
 export const MARKER = '<!-- pr-first-pass-reviewer -->';
 const API = 'https://api.github.com';
@@ -153,6 +153,39 @@ async function upsertComment({ owner, repo, issueNumber, body, token }) {
   }
 }
 
+export function isReadOnlyCommentPermissionError(error) {
+  const message = error instanceof Error ? error.message : String(error);
+  return message.includes('403') && message.includes('Resource not accessible by integration');
+}
+
+async function writePermissionWarningSummary({ body, error }) {
+  const message = [
+    'PR first-pass reviewer could not post a PR comment because this repository or organization gives `GITHUB_TOKEN` read-only permissions.',
+    '',
+    'Enable Actions workflow read/write permissions at the organization/repository policy level, then rerun this workflow to post as `github-actions[bot]`.',
+    '',
+    `Original error: ${error instanceof Error ? error.message : String(error)}`,
+  ].join('\n');
+
+  console.warn(message);
+
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    await appendFile(
+      process.env.GITHUB_STEP_SUMMARY,
+      [
+        '## PR First-pass Reviewer',
+        '',
+        message,
+        '',
+        '### Generated comment body',
+        '',
+        body,
+        '',
+      ].join('\n'),
+    );
+  }
+}
+
 function parseArgs(argv) {
   const args = {};
   for (let i = 0; i < argv.length; i += 1) {
@@ -181,7 +214,15 @@ async function commandComment(args) {
   const [owner, repo] = (args.repo || event.repository?.full_name || process.env.GITHUB_REPOSITORY || '').split('/');
   const token = args.token || process.env.GITHUB_TOKEN;
   const body = await readFile(args.body, 'utf8');
-  await upsertComment({ owner, repo, issueNumber: pr.number, body, token });
+  try {
+    await upsertComment({ owner, repo, issueNumber: pr.number, body, token });
+  } catch (error) {
+    if (isReadOnlyCommentPermissionError(error)) {
+      await writePermissionWarningSummary({ body, error });
+      return;
+    }
+    throw error;
+  }
 }
 
 async function main() {
