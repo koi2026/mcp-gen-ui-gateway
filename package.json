@@ -13,7 +13,8 @@
     "typecheck": "pnpm -r typecheck",
     "mcp": "pnpm --filter @mcp-gen-ui-gateway/mcp-server start",
     "schemas": "pnpm --filter @mcp-gen-ui-gateway/schema export:schema",
-    "html-compression:assistant": "node scripts/html-compression-assistant.mjs"
+    "html-compression:assistant": "node scripts/html-compression-assistant.mjs",
+    "pr-first-pass:reviewer": "node scripts/pr-first-pass-reviewer.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.10.2",
