@@ -1,0 +1,51 @@
+name: PR First-pass Reviewer
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: pr-first-pass-reviewer-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  first-pass-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout reviewer from base branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build first-pass review comment
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          node scripts/pr-first-pass-reviewer.mjs build \
+            --event "$GITHUB_EVENT_PATH" \
+            --out .pr-first-pass-review.md
+
+      - name: Upsert first-pass review comment
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          node scripts/pr-first-pass-reviewer.mjs comment \
+            --event "$GITHUB_EVENT_PATH" \
+            --body .pr-first-pass-review.md
