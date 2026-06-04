@@ -8,6 +8,7 @@ import {
   classifyArtifactHtml,
   compressHtml,
   extractJpegDataUrls,
+  hasReportableHtml,
   manifestArtifactPaths,
 } from './html-compression-assistant.mjs';
 
@@ -105,5 +106,28 @@ describe('html compression assistant', () => {
     expect(noLabel.autofix.canAutofix).toBe(false);
     expect(withLabel.autofix.canAutofix).toBe(true);
     expect(buildComment(withLabel)).toContain('Claude Artifact HTML only');
+  });
+
+  it('blocks autofix when the resolved head branch is protected (H2)', () => {
+    const pr = {
+      number: 123,
+      head: { ref: 'feature', sha: 'abc', repo: { full_name: 'koi2026/mcp-gen-ui-gateway' } },
+      base: { ref: 'main', repo: { full_name: 'koi2026/mcp-gen-ui-gateway' } },
+    };
+    const rows = [{ file: 'packages/pretotype-server/assets/embedded/newlywed.html', status: 'compressed' }];
+    const labels = ['html-compression:autofix'];
+
+    const protectedReport = buildReport({ pr, labels, files: [], rows, autofixInput: true, headProtected: true });
+    const unprotectedReport = buildReport({ pr, labels, files: [], rows, autofixInput: true, headProtected: false });
+
+    expect(protectedReport.autofix.canAutofix).toBe(false);
+    expect(protectedReport.autofix.reason).toBe('head branch is protected');
+    expect(unprotectedReport.autofix.canAutofix).toBe(true);
+  });
+
+  it('suppresses comment creation when no HTML files are reportable (M1)', () => {
+    expect(hasReportableHtml({ rows: [] })).toBe(false);
+    expect(hasReportableHtml({})).toBe(false);
+    expect(hasReportableHtml({ rows: [{ file: 'a.html', status: 'skipped' }] })).toBe(true);
   });
 });

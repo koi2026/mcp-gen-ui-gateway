@@ -228,11 +228,14 @@ export async function auditChangedFiles({ files, labels = [], maxBytes = DEFAULT
   return rows;
 }
 
-export function buildReport({ pr, labels, files, rows, maxBytes = DEFAULT_MAX_BYTES, autofixInput = false }) {
+export function buildReport({ pr, labels, files, rows, maxBytes = DEFAULT_MAX_BYTES, autofixInput = false, headProtected }) {
   const labelSet = new Set(labels);
   const optOut = labels.some((label) => OPT_OUT_LABELS.has(label));
   const sameRepo = pr?.head?.repo?.full_name && pr?.head?.repo?.full_name === pr?.base?.repo?.full_name;
-  const protectedHead = Boolean(pr?.head?.protected);
+  // The Pulls API head object has no `protected` field; callers must resolve protection
+  // via the Branches API and pass it as `headProtected`. Fall back to the (usually
+  // undefined) PR field only when the caller cannot determine protection.
+  const protectedHead = headProtected ?? Boolean(pr?.head?.protected);
   const autofixLabel = labelSet.has(AUTOFIX_LABEL);
   const failed = rows.some((row) => row.status === 'failed');
   const compressed = rows.filter((row) => row.status === 'compressed');
@@ -276,6 +279,10 @@ function explainNoAutofix({ sameRepo, protectedHead, autofixLabel, optOut, faile
   if (failed) return 'one or more candidate files failed compression';
   if (compressed.length === 0) return 'no compressed files to commit';
   return 'autofix gates not satisfied';
+}
+
+export function hasReportableHtml(report) {
+  return Array.isArray(report?.rows) && report.rows.length > 0;
 }
 
 export function buildComment(report) {
@@ -343,6 +350,17 @@ async function loadPr({ owner, repo, prNumber, token }) {
   return githubRequest(`/repos/${owner}/${repo}/pulls/${prNumber}`, { token });
 }
 
+async function loadBranchProtected({ owner, repo, branch, token }) {
+  try {
+    const payload = await githubRequest(`/repos/${owner}/${repo}/branches/${encodeURIComponent(branch)}`, { token });
+    return Boolean(payload.protected);
+  } catch {
+    // If branch protection cannot be resolved (missing branch, insufficient scope),
+    // fail safe by treating the head as protected so autofix never pushes blindly.
+    return true;
+  }
+}
+
 async function loadPrFilesWithContent({ owner, repo, pr, token }) {
   const files = await paginate(`/repos/${owner}/${repo}/pulls/${pr.number}/files`, { token });
   const headOwner = pr.head.repo.owner.login;
@@ -361,12 +379,12 @@ async function loadPrFilesWithContent({ owner, repo, pr, token }) {
   }));
 }
 
-async function upsertComment({ owner, repo, issueNumber, body, token }) {
+async function upsertComment({ owner, repo, issueNumber, body, token, createWhenMissing = true }) {
   const comments = await paginate(`/repos/${owner}/${repo}/issues/${issueNumber}/comments`, { token });
   const previous = comments.find((comment) => comment.user?.type === 'Bot' && comment.body?.includes(MARKER));
   if (previous) {
     await githubRequest(`/repos/${owner}/${repo}/issues/comments/${previous.id}`, { token, method: 'PATCH', body: { body } });
-  } else {
+  } else if (createWhenMissing) {
     await githubRequest(`/repos/${owner}/${repo}/issues/${issueNumber}/comments`, { token, method: 'POST', body: { body } });
   }
 }
@@ -392,7 +410,8 @@ async function commandAudit(args) {
   const labels = (pr.labels ?? []).map((label) => label.name);
   const files = await loadPrFilesWithContent({ owner, repo, pr, token });
   const rows = await auditChangedFiles({ files, labels, maxBytes: Number(args['max-bytes'] || DEFAULT_MAX_BYTES), writeDir: args['write-dir'] });
-  const report = buildReport({ pr, labels, files: files.filter((file) => file.status !== 'context'), rows, autofixInput: String(args.autofix || 'false') === 'true' });
+  const headProtected = await loadBranchProtected({ owner: pr.head.repo.owner.login, repo: pr.head.repo.name, branch: pr.head.ref, token });
+  const report = buildReport({ pr, labels, files: files.filter((file) => file.status !== 'context'), rows, autofixInput: String(args.autofix || 'false') === 'true', headProtected });
   await writeFile(args.out || 'html-compression-report.json', JSON.stringify(report, null, 2));
 }
 
@@ -401,7 +420,16 @@ async function commandComment(args) {
   const [owner, repo] = (args.repo || process.env.GITHUB_REPOSITORY || '').split('/');
   const token = args.token || process.env.GITHUB_TOKEN;
   if (!owner || !repo || !report.pr?.number) throw new Error('comment requires repo and PR report');
-  await upsertComment({ owner, repo, issueNumber: report.pr.number, body: buildComment(report), token });
+  // Only open a new comment when there is HTML to report. An existing assistant
+  // comment is still refreshed so a previously-flagged PR does not go stale.
+  await upsertComment({
+    owner,
+    repo,
+    issueNumber: report.pr.number,
+    body: buildComment(report),
+    token,
+    createWhenMissing: hasReportableHtml(report),
+  });
 }
 
 async function commandApply(args) {
