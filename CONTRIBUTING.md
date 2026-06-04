@@ -61,7 +61,7 @@ Accepted RFCs are recorded under [`docs/adr/`](docs/adr/) as numbered Architectu
 
 - Every PR must reference an issue: include `closes #N` (for full implementation) or `refs #N` (for partial work or RFC discussion).
 - PR title follows Conventional Commits: `feat(scope): ...`, `fix(scope): ...`, `docs: ...`, `chore: ...`, `refactor(scope): ...`.
-- Add appropriate labels: one of `bug` / `enhancement` / `documentation` / `architecture`, plus `role:?` (A/B/C) and `stage:N` when applicable.
+- Add appropriate labels: one of `bug` / `enhancement` / `documentation` / `architecture`, plus a role label (`role:maintainer` / `role:contributor` / `role:docs` / `role:ai-automation`) and `stage:N` when applicable.
 - Squash and merge is the default merge strategy; keep commit history clean before merge.
 - Do not push to `main` or `pretotype/genui-demo` directly; do not force-push shared branches.
 - After squash-merge, delete the remote PR branch unless it is a documented long-lived branch.
@@ -102,7 +102,10 @@ The commit body should explain **why** the change was made and **how** you verif
 | `enhancement` | New feature or improvement |
 | `documentation` | Docs-only change |
 | `architecture` | ADR or design-impacting change |
-| `role:A` / `role:B` / `role:C` | Owning role (A=core/schema, B=data/API, C=renderer/demo) |
+| `role:maintainer` | Merge/release/CI governance, final review, security triage |
+| `role:contributor` | Feature and bug-fix code across the monorepo |
+| `role:docs` | README, ADRs, glossary, and other documentation |
+| `role:ai-automation` | Agent harness, repo bots, and automation workflows |
 | `stage:1` … `stage:5` | Maps to the project's staged delivery plan |
 | `good first issue` | Suitable entry point for new contributors |
 | `help wanted` | Extra attention or external help welcome |

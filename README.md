@@ -22,13 +22,6 @@ Claude 안에 정부24 스타일 화면이 페르소나별로 다르게 뜹니�
 
 > 같은 셸·같은 문법인데 **카드 종류·순서·블록 모양**(체크리스트 vs 일정 vs 데이터 테이블)이 상황에 따라 달라집니다. 이게 GenUI가 주는 느낌입니다.
 
-<!--
-📸 스크린샷 채우는 법 (아직 비어 있습니다):
-1. 아래 "직접 보기" 절차대로 설치하고 세 가지 태그 프롬프트를 각각 실행하세요.
-2. Claude가 띄운 HTML Artifact를 전체 화면으로 캡처합니다 (페르소나당 1장).
-3. docs/images/{newlywed,freelancer,postdoc}.png 로 저장하면 위 표에 자동으로 나타납니다.
--->
-
 ---
 
 ## 이게 뭔가요?
@@ -147,6 +140,41 @@ render_pretotype_scenario를 { "utterance": "<사용자 발화 전체>" } 인자
 
 ---
 
+## 프로젝트 현황 & 로드맵
+
+> 한눈에 보는 진행 상황입니다. 상세 할일·계약이 담긴 단일 라이브 보드는 [docs/STATUS.md](docs/STATUS.md)에 있습니다.
+
+**버전 사다리** — 버전마다 새 능력 하나씩. 0.5↔0.6은 같은 GenUI Renderer를 공유하고 데이터 출처만 달라집니다.
+
+| 버전 | 더하는 능력 | 상태 |
+|------|------------|------|
+| **0** · 프리토타입 | 정부서비스 고정 아티팩트 3종(`[신혼부부]`·`[프리랜서]`·`[박사후연구원]`) | ✅ 완료·동결 |
+| **0.5** · korean-law 킬러 UX | `action_plan` 5단계를 GenUI Artifact로 렌더 | 🔜 다음 작업 |
+| **0.6** · Federation | Gateway가 MCP 클라이언트로 korean-law-mcp를 직접 호출 | ⬜ 예정 |
+| **G-1~4** · Gateway 트랙 | Ranking Pipeline 채점 · 멀티소스 · 배포 (ADR-0003) | ⬜ 예정 |
+
+**🙋 지금 기여가 필요한 곳 (Stage 0.5):** `kind` 목록 확정 · GenUI Renderer 도구 + Zod 입력 스캐폴드 · `action_plan` 5단계 임베디드 HTML 템플릿. 세부 체크리스트는 [STATUS.md](docs/STATUS.md), 역할 분담은 아래 [팀 역할](#팀-역할)을 참고하세요.
+
+**⚠️ 알려진 기술 병목 (정직하게):** 현재 데모는 호스트(Claude)에 [호스트 지시문](#3-claude-재시작--호스트-지시문-붙여넣기)을 한 번 붙여넣어야 동작합니다. 자연어 발화만으로 (1) MCP 도구 자동 호출과 (2) 반환 HTML의 Artifact 자연 렌더가 **아직 보장되지 않습니다.** 추적: [#48](../../issues/48)(자동 호출) · [#49](../../issues/49)(자동 렌더). 프리토타입 단계에서는 지시문 붙여넣기로 우회하며, 이 자동화는 이후 트랙의 과제입니다.
+
+---
+
+## 팀 역할
+
+기여는 **사람이 아니라 역할(기능) 단위**로 나눕니다. 각 역할은 책임과 리뷰 권한을 뜻하며,
+한 사람이 여러 역할을 맡을 수 있고 **개인 담당자명은 두지 않습니다.** 이슈·PR에는 대응하는
+`role:*` 라벨을 붙여, 이름 없이도 소유와 리뷰가 분명해지도록 합니다.
+
+| 역할 | 라벨 | 책임 | 주요 영역 |
+|------|------|------|-----------|
+| **Maintainer** | `role:maintainer` | 병합·릴리스·CI/저장소 거버넌스, 최종 리뷰, 보안 트리아지 | `/.github/`, 브랜치 정책 |
+| **Contributor** | `role:contributor` | 모노레포 전반의 기능/버그 코드, 테스트 | `packages/*`, `apps/demo-ui` |
+| **Docs** | `role:docs` | README(KO/EN)·ADR·용어집·기여 문서 | `README*.md`, `/docs/`, `CONTEXT.md` |
+| **AI-Automation** | `role:ai-automation` | 에이전트 하네스·저장소 봇·자동화 워크플로우 | `/.claude/`, `/.github/workflows/` |
+
+리뷰 요청은 [`.github/CODEOWNERS`](.github/CODEOWNERS)(경로 → 역할 팀)가 처리하므로,
+개인별 리뷰어 매핑을 따로 관리하지 않습니다.
+
 ## 더 알아보기
 
 | 무엇을 | 어디서 |
@@ -156,6 +184,8 @@ render_pretotype_scenario를 { "utterance": "<사용자 발화 전체>" } 인자
 | 도메인 용어집 | [CONTEXT.md](CONTEXT.md) |
 | 프리토타입 아키텍처 / 라우팅 | [docs/pretotype-architecture.md](docs/pretotype-architecture.md) |
 | 설계 지시서 (한국어) | [PRETOTYPE.md](PRETOTYPE.md) |
-| 기여 방법 | [CONTRIBUTING.md](CONTRIBUTING.md) · [docs/git-workflow.md](docs/git-workflow.md) |
+| 기여 방법 | [CONTRIBUTING.md](CONTRIBUTING.md) ([한국어](CONTRIBUTING.ko.md)) · [docs/git-workflow.md](docs/git-workflow.md) |
+| 행동 강령 · 보안 정책 · 변경 이력 | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) · [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md) |
+| 사용 컴포넌트 라이선스 고지 | [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
 
-라이선스: [Apache-2.0](LICENSE)
+라이선스: [Apache-2.0](LICENSE) · 사용한 오픈소스 컴포넌트 고지는 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) 참고.

@@ -1,28 +1,29 @@
 # Code ownership for automatic PR review requests.
 # See https://docs.github.com/en/repositories/managing-your-repositories-settings-and-features/customizing-your-repository/about-code-owners
 #
+# Ownership is assigned to function-based role teams, never to named individuals.
+# Teams: @koi2026/maintainers, @koi2026/contributors, @koi2026/docs, @koi2026/ai-automation
 # Order matters: later patterns override earlier ones for matched files.
 
-# Default owners — every PR requests review from a maintainer.
+# Default — every PR requests review from a maintainer.
 *                                   @koi2026/maintainers
 
-# Role A — core schema, tool service, MCP server
-/packages/schema/                   @koi2026/role-a
-/packages/core/                     @koi2026/role-a
-/packages/mcp-server/               @koi2026/role-a
+# Contributor role — feature and bug-fix code across the monorepo.
+/packages/                          @koi2026/contributors
+/apps/                              @koi2026/contributors
 
-# Role B — data, browser-assist boundary, fixtures
-/packages/browser-assist/           @koi2026/role-b
+# Docs role — documentation, ADRs, glossary, contributor docs.
+/docs/                              @koi2026/docs
+/README.md                          @koi2026/docs
+/README.en.md                       @koi2026/docs
+/CONTRIBUTING.md                    @koi2026/docs
+/CONTEXT.md                         @koi2026/docs
+/CHANGELOG.md                       @koi2026/docs
 
-# Role C — renderer, demo UI, pretotype
-/packages/pretotype-server/         @koi2026/role-c
-/apps/demo-ui/                      @koi2026/role-c
-
-# Documentation and ADRs — any maintainer can review
-/docs/                              @koi2026/maintainers
-/README.md                          @koi2026/maintainers
-/CONTRIBUTING.md                    @koi2026/maintainers
-/CHANGELOG.md                       @koi2026/maintainers
-
-# CI and repo config — maintainers only
+# Maintainer role — CI and repo config governance.
 /.github/                           @koi2026/maintainers
+
+# AI-Automation role — agent harness and automation workflows
+# (listed after /.github/ so the more specific workflows path wins).
+/.claude/                           @koi2026/ai-automation
+/.github/workflows/                 @koi2026/ai-automation

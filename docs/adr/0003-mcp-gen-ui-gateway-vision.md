@@ -2,7 +2,7 @@
 
 **상태**: Draft  
 **날짜**: 2026-05-30  
-**작성자**: Role C  
+**작성자**: Renderer 레이어 (role:contributor)  
 **관련 이슈**: #11 (Connector vs MCP RFC)
 
 ---
