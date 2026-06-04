@@ -84,7 +84,7 @@
     {
       "label": "주거급여 신청",
       "domain": "bokjiro.go.kr",
-      "url": "https://www.bokjiro.go.kr/ssis-park/syp/forcesym/UGT01001L.do",
+      "url": "https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52011M.do?wlfareInfoId=WLF00003201",
       "purpose": "주거급여 신청 안내 공식 이동"
     },
     {
